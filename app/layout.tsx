@@ -48,6 +48,7 @@ export const metadata: Metadata = {
 		siteName: 'Buscorepuestos',
 		type: 'website',
 	},
+	metadataBase: new URL('https://www.buscorepuestos.com'),
 	icons: {
 		icon: '/icon.svg',
 		shortcut: '/buscorepuestos.svg',
@@ -60,7 +61,7 @@ export default function RootLayout({
 	children: React.ReactNode
 }>) {
 	return (
-		<html lang="en">
+		<html lang="es">
 			<head>
 				{/* Google Tag Manager Script */}
 				<Script
