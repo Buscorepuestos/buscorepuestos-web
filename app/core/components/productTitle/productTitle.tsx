@@ -16,7 +16,7 @@ const ProductTitle: React.FC<ProductTitleProps> = ({
 	imageSrc,
 }: ProductTitleProps) => {
 	return (
-		<div>
+		<div className="border-x border-gray-200 bg-white">
 			<div className="w-full h-[2px] bg-secondary-blue mb-[0.6vw] mobile:mb-2" />
 			<div className="mobile:grid mobile:grid-cols-custom-layout-mobile mobile:items-center sm:px-10">
 				<div>

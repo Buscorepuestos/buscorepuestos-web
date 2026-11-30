@@ -1,5 +1,6 @@
 'use client'
 import React, { ChangeEvent, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import CardPrice from '../core/components/cards/CardPrice'
 import SearchBar from '../core/components/SearchBar'
 import { useAppDispatch, useAppSelector } from '../redux/hooks'
@@ -19,6 +20,7 @@ import { parseProductSortOrder, ProductSortOrder, shouldShowSearchFallback } fro
 import { formatVehicleDescription, getProductAvailability, getProductCondition } from '../lib/productPresentation'
 
 export default function Store() {
+	const searchParams = useSearchParams()
 	const dispatch = useAppDispatch()
 	const {
 		error: searchError,
@@ -30,11 +32,30 @@ export default function Store() {
 		totalPages,
 	} = useAppSelector((state) => state.productSearch)
 	const skipNextFetch = useRef(false);
-	const [inputValue, setInputValue] = useState<string>('')
-	const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(null)
+	const [inputValue, setInputValue] = useState<string>(() => searchParams.get('q') || '')
+	const [selectedCategory, setSelectedCategory] = useState<string | null>(() => searchParams.get('category'))
+	const [selectedSubcategory, setSelectedSubcategory] = useState<string | null>(() => searchParams.get('subcategory'))
 	const [selectedBrand, setSelectedBrand] = useState<string | null>(null)
 	const [selectedModel, setSelectedModel] = useState<string | null>(null)
 	const [selectedYear, setSelectedYear] = useState<number | null>(null)
+	const [referenceQuery, setReferenceQuery] = useState<string | null>(() => searchParams.get('references'))
+	const initialSearchParams = useRef(searchParams.toString())
+
+	useEffect(() => {
+		if (initialSearchParams.current === searchParams.toString()) {
+			initialSearchParams.current = ''
+			return
+		}
+		initialSearchParams.current = searchParams.toString()
+		setInputValue(searchParams.get('q') || '')
+		setSelectedCategory(searchParams.get('category'))
+		setSelectedSubcategory(searchParams.get('subcategory'))
+		setSelectedBrand(searchParams.get('brand'))
+		setSelectedModel(searchParams.get('model'))
+		setSelectedYear(Number(searchParams.get('year')) || null)
+		setReferenceQuery(searchParams.get('references'))
+		dispatch(setCurrentPage(1))
+	}, [searchParams, dispatch])
 	const [loadingPurchase, setLoadingPurchase] = useState<string | null>(null)
 	const [sortOrder, setSortOrder] = useState<ProductSortOrder>(null);
 	const [isTyping, setIsTyping] = useState(false)
@@ -57,6 +78,8 @@ export default function Store() {
 			const snapshot = JSON.parse(savedResults);
 			setInputValue(saved);
 			setSelectedSubcategory(snapshot.selectedSubcategory ?? null);
+			setSelectedCategory(snapshot.selectedCategory ?? null);
+			setReferenceQuery(snapshot.referenceQuery ?? null)
 			setSelectedBrand(snapshot.selectedBrand ?? null);
 			setSelectedModel(snapshot.selectedModel ?? null);
 			setSelectedYear(snapshot.selectedYear ?? null);
@@ -80,6 +103,8 @@ export default function Store() {
 			currentPage,
 			hasCompletedSearch,
 			selectedSubcategory,
+			selectedCategory,
+			referenceQuery,
 			selectedBrand,
 			selectedModel,
 			selectedYear,
@@ -129,8 +154,9 @@ export default function Store() {
 		}
 
 		const requestParams = {
-			searchTerm: inputValue.trim() || undefined,
+			searchTerm: referenceQuery || inputValue.trim() || undefined,
 			page: currentPage,
+			category: selectedCategory,
 			sortOrder,
 			userProvince: sortOrder === 'proximity' ? userProvince : null,
 			subcategory: selectedSubcategory,
@@ -151,7 +177,7 @@ export default function Store() {
 			setIsTyping(false)
 			activeSearchRequest.current?.abort()
 			activeSearchRequest.current = dispatch(fetchProducts(requestParams))
-			window.history.replaceState(null, '', '/tienda')
+			if (!selectedCategory && !selectedSubcategory && !selectedBrand && !selectedModel && !selectedYear && !referenceQuery) window.history.replaceState(null, '', '/tienda')
 		}
 
 		return () => {
@@ -160,7 +186,7 @@ export default function Store() {
 			}
 			activeSearchRequest.current?.abort()
 		}
-	}, [dispatch, inputValue, currentPage, sortOrder, userProvince, selectedSubcategory, selectedBrand, selectedModel, selectedYear])
+	}, [dispatch, inputValue, currentPage, sortOrder, userProvince, selectedCategory, selectedSubcategory, selectedBrand, selectedModel, selectedYear, referenceQuery])
 
 	const handleNextPage = () => {
 		if (currentPage < totalPages) {
@@ -179,6 +205,7 @@ export default function Store() {
 	const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
 		const newValue = event.target.value;
 		setInputValue(newValue);
+		setReferenceQuery(null)
 		dispatch(setCurrentPage(1));
 	};
 
@@ -222,6 +249,7 @@ export default function Store() {
 	};
 
 	const activeFilters = [
+		selectedCategory && { type: 'category', value: selectedCategory },
 		selectedSubcategory && { type: 'subcategory', value: selectedSubcategory },
 		selectedBrand && { type: 'brand', value: selectedBrand },
 		selectedModel && { type: 'model', value: selectedModel },
@@ -229,7 +257,8 @@ export default function Store() {
 	].filter(Boolean) as { type: string, value: string }[]
 
 	const removeFilter = (filterType: string) => {
-		if (filterType === 'subcategory') handleSubcategoryChange(null)
+		if (filterType === 'category') { setSelectedCategory(null); dispatch(setCurrentPage(1)) }
+		else if (filterType === 'subcategory') handleSubcategoryChange(null)
 		else if (filterType === 'brand') handleBrandChange(null)
 		else if (filterType === 'model') handleModelChange(null)
 		else if (filterType === 'year') handleYearChange(null)

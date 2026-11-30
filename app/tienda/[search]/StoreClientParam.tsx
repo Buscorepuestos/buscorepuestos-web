@@ -1,5 +1,6 @@
 'use client'
 import React, { ChangeEvent, useEffect, useRef, useState, use } from 'react'
+import { useSearchParams } from 'next/navigation'
 import CardPrice from '../../core/components/cards/CardPrice'
 import SearchBar from '../../core/components/SearchBar'
 import { useAppDispatch, useAppSelector } from '../../redux/hooks'
@@ -18,6 +19,7 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
     const skipNextFetch = useRef(false);
     const dispatch = useAppDispatch();
     const { search } = use(params)
+    const searchParams = useSearchParams()
 
     const {
         searchResults: products,
@@ -35,6 +37,8 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
     const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
     const [selectedModel, setSelectedModel] = useState<string | null>(null);
     const [selectedYear, setSelectedYear] = useState<number | null>(null);
+    const [selectedCategory, setSelectedCategory] = useState<string | null>(() => searchParams.get('category'))
+    const [referenceQuery, setReferenceQuery] = useState<string | null>(() => searchParams.get('references'))
 
 
     const [sortOrder, setSortOrder] = useState<ProductSortOrder>(null);
@@ -60,16 +64,16 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
         const searchQuery = decodeURIComponent(search || '');
         setInputValue(searchQuery);
         setIsPreparingSearch(Boolean(searchQuery.trim()));
-
-        // Una nueva búsqueda desde la URL debe ser una búsqueda "limpia"
-        setSelectedSubcategory(null);
-        setSelectedBrand(null);
-        setSelectedModel(null);
-        setSelectedYear(null);
+		setSelectedCategory(searchParams.get('category'))
+		setSelectedSubcategory(searchParams.get('subcategory'))
+		setSelectedBrand(searchParams.get('brand'))
+		setSelectedModel(searchParams.get('model'))
+		setSelectedYear(Number(searchParams.get('year')) || null)
+		setReferenceQuery(searchParams.get('references'))
 
         // Volvemos a la página 1 para la nueva búsqueda
         dispatch(setCurrentPage(1));
-    }, [search, dispatch]);
+    }, [search, searchParams, dispatch]);
 
     useEffect(() => {
         const savedResults = sessionStorage.getItem('storeParamSearchResults');
@@ -80,6 +84,8 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
             setSelectedBrand(snapshot.selectedBrand ?? null);
             setSelectedModel(snapshot.selectedModel ?? null);
             setSelectedYear(snapshot.selectedYear ?? null);
+			setSelectedCategory(snapshot.selectedCategory ?? null)
+			setReferenceQuery(snapshot.referenceQuery ?? null)
             setSortOrder(snapshot.sortOrder ?? null);
             dispatch(restoreSearchResults(snapshot));
             skipNextFetch.current = true;
@@ -106,8 +112,9 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
         debounceTimer.current = setTimeout(() => {
             activeSearchRequest.current?.abort();
             const request = dispatch(fetchProducts({
-                searchTerm: inputValue.trim(),
+                searchTerm: referenceQuery || inputValue.trim(),
                 page: currentPage,
+                category: selectedCategory,
                 sortOrder,
                 userProvince: sortOrder === 'proximity' ? userProvince : null,
                 subcategory: selectedSubcategory,
@@ -121,7 +128,7 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
             });
 
             // Resetear URL a /tienda cuando el input queda vacío
-            if (!inputValue.trim()) {
+            if (!inputValue.trim() && !selectedCategory && !selectedSubcategory && !selectedBrand && !selectedModel && !selectedYear && !referenceQuery) {
                 window.history.replaceState(null, '', '/tienda');
                 setIsPreparingSearch(false);
             }
@@ -133,7 +140,7 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
             if (debounceTimer.current) clearTimeout(debounceTimer.current);
             activeSearchRequest.current?.abort();
         };
-    }, [dispatch, inputValue, currentPage, sortOrder, userProvince, selectedSubcategory, selectedBrand, selectedModel, selectedYear]);
+    }, [dispatch, inputValue, currentPage, sortOrder, userProvince, selectedCategory, selectedSubcategory, selectedBrand, selectedModel, selectedYear, referenceQuery]);
 
 
     // --- HANDLERS ---
@@ -155,6 +162,7 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
     const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
         const newValue = event.target.value;
         setInputValue(newValue);
+        setReferenceQuery(null)
         setSelectedSubcategory(null);
         setSelectedBrand(null);
         setSelectedModel(null);
@@ -209,6 +217,8 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
             currentPage,
             hasCompletedSearch,
             searchTerm: inputValue,
+            selectedCategory,
+            referenceQuery,
             selectedSubcategory,
             selectedBrand,
             selectedModel,
@@ -225,6 +235,7 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
     };
 
     const activeFilters = [
+        selectedCategory && { type: 'category', value: selectedCategory },
         selectedSubcategory && { type: 'subcategory', value: selectedSubcategory },
         selectedBrand && { type: 'brand', value: selectedBrand },
         selectedModel && { type: 'model', value: selectedModel },
@@ -232,7 +243,8 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
     ].filter(Boolean) as { type: string, value: string }[]
 
     const removeFilter = (filterType: string) => {
-        if (filterType === 'subcategory') handleSubcategoryChange(null)
+        if (filterType === 'category') { setSelectedCategory(null); dispatch(setCurrentPage(1)) }
+        else if (filterType === 'subcategory') handleSubcategoryChange(null)
         else if (filterType === 'brand') handleBrandChange(null)
         else if (filterType === 'model') handleModelChange(null)
         else if (filterType === 'year') handleYearChange(null)
