@@ -1,5 +1,6 @@
 import React from 'react'
-import Head from 'next/head'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import Carousel from '../../core/components/carousel/carousel'
 import ProductTitle from '../../core/components/productTitle/productTitle'
 import ProductInfo from '../../core/components/productInfo/productInfo'
@@ -50,24 +51,37 @@ const paymentOptions = [
 	},
 ]
 
-const fetchProductData = async (id: string): Promise<ProductMongoInterface> => {
-	const response = await axios.get(
-		`${environment.api.url}/products/product-mongo/${id}`
-	)
-	return response.data.data
+const fetchProductData = async (id: string): Promise<ProductMongoInterface | null> => {
+	try {
+		const response = await axios.get(
+			`${environment.api.url}/products/product-mongo/${encodeURIComponent(id)}`,
+			{ timeout: 10000 }
+		)
+		return response.data?.data || null
+	} catch (error) {
+		if (axios.isAxiosError(error) && error.response?.status === 404) return null
+		throw error
+	}
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
 	const { id } = await params
 	const data = await fetchProductData(id)
+	if (!data) return { title: 'Producto no encontrado | Buscorepuestos', robots: { index: false, follow: false } }
+	const canonical = `${environment.base_url}/producto/${encodeURIComponent(id)}`
+	const description = `Compra ${data.title} en Buscorepuestos.com. ${data.version} - ${data.engine}`
 
 	return {
-		title: `${data?.title}`,
-		description: `Compra ${data?.title} en Buscorepuestos.com. ${data?.version} - ${data?.engine}`,
+		title: data.title,
+		description,
+		alternates: { canonical },
+		robots: { index: true, follow: true },
 		openGraph: {
-			title: `${data?.title}`,
-			description: `Compra ${data?.title} en Buscorepuestos.com. ${data?.version} - ${data?.engine}`,
-			images: data?.images.map((image) => ({ url: image })),
+			title: data.title,
+			description,
+			url: canonical,
+			type: 'website',
+			images: data.images?.map((image) => ({ url: image })) || [],
 		},
 	}
 }
@@ -90,6 +104,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Product({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = await params
 	const data = await fetchProductData(id)
+	if (!data) notFound()
 	const relatedRes = await fetch(
 		`${environment.api.url}/products/related/${id}?limit=8`,
 		{ cache: 'no-store' }
@@ -125,21 +140,6 @@ export default async function Product({ params }: { params: Promise<{ id: string
 
 	return (
 		<>
-			<Head>
-				<meta property="og:title" content={data.title} />
-				<meta
-					property="og:description"
-					content={`Compra ${data.title} en Buscorepuestos.com. ${data.version} - ${data.engine}`}
-				/>
-				{data.images?.length > 0 && (
-					<meta property="og:image" content={data.images[0]} />
-				)}
-				<meta
-					property="og:url"
-					content={`${environment.base_url}/producto/${id}`}
-				/>
-				<meta property="og:type" content="product" />
-			</Head>
 			<div>
 				<div className="w-full max-w-[1540px] mx-auto mt-[3vw] grid grid-cols-[minmax(0,1.08fr)_minmax(460px,0.92fr)] mobile:flex mobile:flex-col gap-6 mobile:gap-0 px-[2vw] mobile:px-[3vw] items-start">
 					<div className="w-full bg-white">
