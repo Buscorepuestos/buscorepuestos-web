@@ -13,18 +13,16 @@ export function Header() {
 		{ label: 'Contacto', href: '/contacto' },
 	]
 
-	const secondaryMenuLinks = [
-		{ label: 'Accesorios', href: 'tienda/Enganche%20Remolque' },
-		{ label: 'Alumbrado', href: 'tienda/Faro%20Derecho' },
-		{ label: 'Cambio/Embrague', href: 'tienda/Pomo%20Palanca%20Cambio' },
-		{ label: 'Carrocería', href: 'tienda/Aleta%20Delantera%20Derecha' },
-		{
-			label: 'Climatización',
-			href: 'tienda/Compresor%20Aire%20Acondicionado',
-		},
-		{ label: 'Electricidad', href: 'tienda/Conmutador%20De%20Arranque' },
-		{ label: 'Motor', href: 'tienda/Valvula%20Egr' },
+	const categoryMenu = [
+		{ label: 'Accesorios', slug: 'accesorios' },
+		{ label: 'Alumbrado', slug: 'alumbrado' },
+		{ label: 'Cambio/Embrague', slug: 'cambio-embrague' },
+		{ label: 'Carrocería', slug: 'carroceria' },
+		{ label: 'Climatización', slug: 'climatizacion' },
+		{ label: 'Electricidad', slug: 'electricidad' },
+		{ label: 'Motor', slug: 'motor' },
 	]
+	const secondaryMenuLinks = categoryMenu.map(item => ({ label: item.label, href: `/categoria/${item.slug}` }))
 
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 	const [isSecondaryMenuOpen, setIsSecondaryMenuOpen] = useState(false)
@@ -151,21 +149,16 @@ export function Header() {
 			<div className="mobile:hidden">
 				<div className="w-full h-[2px] bg-secondary-blue my-2 md:my-0 sm:my-0" />
 				<div className="flex flex-wrap justify-between gap-4 px-4 md:px-[43px] pt-3">
-					{secondaryMenuLinks.map((link, index) => {
-						const adjustedHref = pathname.startsWith('/tienda')
-							? `/${link.href.replace('tienda/', 'tienda/')}`
-							: `/${link.href}`
-						return (
+					{secondaryMenuLinks.map((link, index) => (
 							<Link
 								key={index}
-								href={adjustedHref}
+								href={link.href}
 								className="lg:text-[1vw] md:text-[1.3vw] sm:text-[1.4vw] transition duration-300 ease-in-out hover:underline font-semibold"
 								style={{ color: 'var(--neutro300)' }}
 							>
 								{link.label}
 							</Link>
-						)
-					})}
+					))}
 				</div>
 			</div>
 
@@ -215,6 +208,7 @@ export function Header() {
 														style={{
 															color: 'var(--neutro300)',
 														}}
+														onClick={closeMenu}
 													>
 														{sublink.label}
 													</Link>

@@ -30,19 +30,21 @@ export interface FetchProductsParams {
     sortOrder?: 'asc' | 'desc' | 'proximity' | null;
     userProvince?: string | null; // Para ordenar por proximidad
     subcategory?: string | null;
+    category?: string | null;
     brand?: string | null;
     model?: string | null;
     year?: number | null;
 }
 
 export const buildProductSearchParams = (params: FetchProductsParams = {}): URLSearchParams => {
-    const { searchTerm, page, sortOrder, subcategory, brand, model, year, userProvince } = params;
+    const { searchTerm, page, sortOrder, category, subcategory, brand, model, year, userProvince } = params;
     const queryParams = new URLSearchParams();
 
     if (searchTerm) queryParams.append('q', normalizeSearchQuery(searchTerm));
     if (page) queryParams.append('page', String(page));
     if (sortOrder) queryParams.append('sortOrder', sortOrder);
     if (sortOrder === 'proximity' && userProvince) queryParams.append('userProvince', userProvince);
+    if (category) queryParams.append('category', category);
     if (subcategory) queryParams.append('subcategory', subcategory);
     if (brand) queryParams.append('brand', brand);
     if (model) queryParams.append('model', model);
@@ -64,6 +66,7 @@ export const fetchProducts = createAsyncThunk(
 const isExplicitSearch = (params: FetchProductsParams = {}) => Boolean(
     params.searchTerm?.trim() ||
     params.subcategory ||
+    params.category ||
     params.brand ||
     params.model ||
     params.year
