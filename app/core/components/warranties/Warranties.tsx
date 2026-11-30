@@ -74,8 +74,8 @@ const Warranties = ({ compact = false }: WarrantiesProps) => {
                     onClick={handleOpenModal}
                     className="
                         w-full flex items-center justify-between
-                        px-4 py-3 mobile:px-[2vw] mobile:py-[1vw]
-                        bg-white border border-secondary-blue rounded-xl
+                        px-4 py-3 mobile:px-[2vw] mobile:py-[1vw] mb-4
+                        bg-white border border-secondary-blue rounded-xl shadow-sm
                         active:bg-gray-50
                     "
                 >

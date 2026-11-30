@@ -14,7 +14,10 @@ import { AxiosResponse } from 'axios'
 import axios from 'axios'
 import Warranties from '../../core/components/warranties/Warranties'
 import RelatedProducts from '../../core/components/relatedProducts/RelatedProducts'
+import ProductBreadcrumbs from '../../core/components/productSeo/ProductBreadcrumbs'
+import ProductContextLinks from '../../core/components/productSeo/ProductContextLinks'
 import ValidadorMatricula from '../../core/components/matriculaInput/MatriculaInput'
+import { getEquivalentReferences, getProductSeoLinks } from '../../lib/productSeo'
 import '../product.css'
 const paymentOptions = [
 	{
@@ -137,12 +140,16 @@ export default async function Product({ params }: { params: Promise<{ id: string
 	const ArticleModelLabel = data.articleModel
 		? data.articleModel.charAt(0).toUpperCase() + data.articleModel.slice(1).toLowerCase()
 		: 'Vehículo'
+	const productSeoLinks = getProductSeoLinks(data)
+	const equivalentReferences = getEquivalentReferences(data)
 
 	return (
 		<>
-			<div>
-				<div className="w-full max-w-[1540px] mx-auto mt-[3vw] grid grid-cols-[minmax(0,1.08fr)_minmax(460px,0.92fr)] mobile:flex mobile:flex-col gap-6 mobile:gap-0 px-[2vw] mobile:px-[3vw] items-start">
-					<div className="w-full bg-white">
+			<ProductBreadcrumbs links={productSeoLinks} productTitle={data.title} />
+			<ProductContextLinks links={productSeoLinks} references={equivalentReferences} />
+			<div className="product-page-background min-h-screen">
+				<div className="w-full max-w-[1540px] mx-auto mt-[2vw] grid grid-cols-[minmax(0,1.08fr)_minmax(460px,0.92fr)] mobile:flex mobile:flex-col gap-6 mobile:gap-0 px-[2vw] mobile:px-[3vw] items-start">
+					<div className="w-full min-w-0 bg-transparent [&_.carousel-container]:bg-transparent [&_.swiper-slide]:bg-transparent">
 						{data && (
 							<div className="hidden mobile:block">
 								<ProductTitle
@@ -162,7 +169,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 								</span>
 							</p>
 						</div> */}
-						<div className="w-full px-[2vw] pt-[2vw] mb-[0.1vw] bg-white sm:hidden">
+						<div className="w-full px-[2vw] pt-[2vw] mb-[0.1vw] bg-transparent sm:hidden">
 							<div className="inline-flex max-w-full items-center gap-[2vw] bg-green-50 border border-green-200 rounded-full px-[3vw] py-[1.5vw]">
 								<svg
 									xmlns="http://www.w3.org/2000/svg"
@@ -193,7 +200,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 						/>
 
 						<Facilities isProductPage={true} />
-						<div className="px-[4vw] mb-[1vw] mt-[3vw] sm:hidden">
+						<div className="px-[4vw] mb-6 mt-[3vw] sm:hidden">
 							<Warranties compact />
 						</div>
 						<div className='sm:hidden'>
@@ -219,7 +226,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 						</div>
 					</div>
 					{/* <div className="hidden mobile:block w-full h-[2px] bg-secondary-blue mb-6 mobile:mb-[2vw]" /> */}
-					<div className="w-full bg-white border border-[#dff5f7] rounded-[18px] overflow-hidden shadow-[0_8px_24px_rgba(18,177,187,0.08)] mobile:border-0 mobile:rounded-none mobile:shadow-none">
+					<div className="w-full min-w-0 bg-white border border-[#dff5f7] rounded-none overflow-hidden shadow-[0_8px_24px_rgba(18,177,187,0.08)]">
 						{data && (
 							<div className="block mobile:hidden">
 								<ProductTitle
@@ -296,7 +303,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 								/>
 							)}
 						</div>
-						<div className="mobile:hidden px-6 mt-4">
+						<div className="mobile:hidden px-6 mt-4 pb-8">
 							<Warranties compact />
 						</div>
 

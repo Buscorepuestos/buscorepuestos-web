@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next'
 import axios from 'axios'
 import { environment } from './environment/environment'
 import { ProductMongoInterface } from './redux/interfaces/product.interface'
+import { categories } from './core/components/filters/categories'
+import { toSlug } from './lib/productSeo'
 
 const SITEMAP_PAGE_SIZE = 500
 const MAX_SITEMAP_PAGES = 200
@@ -51,6 +53,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
 		return [
 			{ url: environment.base_url, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
+			...Object.keys(categories).map(category => ({
+				url: `${environment.base_url}/categoria/${toSlug(category)}`,
+				changeFrequency: 'weekly' as const,
+				priority: 0.8,
+			})),
+			{ url: `${environment.base_url}/categoria/${toSlug('CARROCERÍA')}`, changeFrequency: 'weekly', priority: 0.8 },
+			...Object.entries(categories).flatMap(([category, subcategories]) => subcategories.map(subcategory => ({
+				url: `${environment.base_url}/categoria/${toSlug(category)}/${toSlug(subcategory)}`,
+				changeFrequency: 'weekly' as const,
+				priority: 0.6,
+			}))),
 			...Array.from(uniqueProducts.values(), product => ({
 				url: `${environment.base_url}/producto/${encodeURIComponent(product._id)}`,
 				lastModified: product.updatedAt || product.createdAt || new Date(),
