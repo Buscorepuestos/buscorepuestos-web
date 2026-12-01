@@ -8,7 +8,6 @@ import Filters from '../../core/components/filters/filters'
 import Facilities from '../../core/components/facilities/Facilities'
 import { ChevronRightIcon, ChevronLeftIcon } from '@heroicons/react/24/outline'
 import NotFoundInStore from '../../core/components/notFound/NotFoundInStore' // Importado para el caso de no encontrar resultados
-import '../tienda.css'
 import { fetchProducts, setCurrentPage, restoreSearchResults } from '../../redux/features/productSearchSlice'
 import { useUserLocation } from '../../hooks/useUserLoaction'
 import FilterTag from '../../core/components/filterTag/FilterTag'

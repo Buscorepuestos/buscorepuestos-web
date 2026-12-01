@@ -15,7 +15,6 @@ import {
 	restoreSearchResults
 } from '../redux/features/productSearchSlice'
 import { useUserLocation } from '../hooks/useUserLoaction'
-import './tienda.css'
 import { parseProductSortOrder, ProductSortOrder, shouldShowSearchFallback } from './searchUiState'
 import { formatVehicleDescription, getProductAvailability, getProductCondition } from '../lib/productPresentation'
 

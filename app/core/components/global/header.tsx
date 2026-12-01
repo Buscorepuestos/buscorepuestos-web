@@ -1,226 +1,135 @@
 'use client'
+
 import Image from 'next/image'
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useAppSelector } from '../../../redux/hooks'
 
+const principalMenuLinks = [
+	{ label: 'Tienda', href: '/tienda' },
+	{ label: 'Quiénes somos', href: '/sobre-nosotros' },
+	{ label: 'Ayuda', href: '/ayuda' },
+	{ label: 'Contacto', href: '/contacto' },
+]
+
+const categoryMenu = [
+	{ label: 'Accesorios', slug: 'accesorios' },
+	{ label: 'Alumbrado', slug: 'alumbrado' },
+	{ label: 'Cambio/Embrague', slug: 'cambio-embrague' },
+	{ label: 'Carrocería', slug: 'carroceria' },
+	{ label: 'Climatización', slug: 'climatizacion' },
+	{ label: 'Electricidad', slug: 'electricidad' },
+	{ label: 'Motor', slug: 'motor' },
+]
+
+const secondaryMenuLinks = categoryMenu.map(item => ({
+	label: item.label,
+	href: `/categoria/${item.slug}`,
+}))
+
 export function Header() {
-	const principalMenuLinks = [
-		{ label: 'Tienda', href: '/tienda' },
-		{ label: 'Quiénes somos', href: '/sobre-nosotros' },
-		{ label: 'Ayuda', href: '/ayuda' },
-		{ label: 'Contacto', href: '/contacto' },
-	]
-
-	const categoryMenu = [
-		{ label: 'Accesorios', slug: 'accesorios' },
-		{ label: 'Alumbrado', slug: 'alumbrado' },
-		{ label: 'Cambio/Embrague', slug: 'cambio-embrague' },
-		{ label: 'Carrocería', slug: 'carroceria' },
-		{ label: 'Climatización', slug: 'climatizacion' },
-		{ label: 'Electricidad', slug: 'electricidad' },
-		{ label: 'Motor', slug: 'motor' },
-	]
-	const secondaryMenuLinks = categoryMenu.map(item => ({ label: item.label, href: `/categoria/${item.slug}` }))
-
 	const [isMenuOpen, setIsMenuOpen] = useState(false)
 	const [isSecondaryMenuOpen, setIsSecondaryMenuOpen] = useState(false)
 	const [isProductPage, setIsProductPage] = useState(false)
 	const pathname = usePathname()
-
-	const toggleMenu = () => {
-		setIsMenuOpen(!isMenuOpen)
-	}
-	const closeMenu = () => setIsMenuOpen(false)
-
-	useEffect(() => {
-		const starWith = pathname.startsWith.bind(pathname)
-		if (
-			starWith('/producto') ||
-			starWith('/contacto') ||
-			starWith('/ayuda') ||
-			starWith('/sobre-nosotros') ||
-			starWith('/aviso-legal') ||
-			starWith('/politica-privacidad') ||
-			starWith('/politica-cookies') ||
-			starWith('/terminos-condiciones')
-		) {
-			setIsProductPage(true)
-		} else {
-			setIsProductPage(false)
-		}
-	}, [pathname])
-
-	const cart = useAppSelector((state) => state.cart.items)
+	const cart = useAppSelector(state => state.cart.items)
 	const [cartCount, setCartCount] = useState(0)
 
 	useEffect(() => {
-		if (typeof window !== 'undefined') {
-			setCartCount(cart.length)
-		}
-	}, [cart])
+		setIsProductPage(
+			['/producto', '/contacto', '/ayuda', '/sobre-nosotros', '/aviso-legal', '/politica-privacidad', '/politica-cookies', '/terminos-condiciones'].some(path => pathname.startsWith(path))
+		)
+	}, [pathname])
+
+	useEffect(() => setCartCount(cart.length), [cart])
+
+	useEffect(() => {
+		setIsMenuOpen(false)
+		setIsSecondaryMenuOpen(false)
+	}, [pathname])
+
+	const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+	const isProductDetailPage = pathname.startsWith('/producto/')
+	const headerClassName = [
+		isProductPage
+			? `relative top-0 w-full rounded-none lg:mt-6 ${isProductDetailPage ? 'mobile:relative mobile:mt-0' : 'mobile:absolute mobile:top-0 mobile:mt-0'}`
+			: 'absolute top-4 sm:top-6 w-[94%]',
+		'left-0 right-0 z-20 mx-auto max-w-[1360px] overflow-visible rounded-2xl border border-slate-200/80 bg-white shadow-[0_12px_36px_rgba(15,23,42,0.12)] mobile:border-x-0 mobile:border-t-0 mobile:border-b-2 mobile:border-b-cyan-500 mobile:shadow-[0_4px_16px_rgba(15,23,42,0.10)]',
+	].join(' ')
 
 	return (
-		<section
-			className={`lg:w-[95%] md:w-[90%] sm:w-[90%] max-w-[1213px] mobile:w-[100%] h-[122px] mobile:h-[14vw] sm:rounded-[21px] bg-custom-white sm:border-[2px] mobile:border-b-[2px]
-			border-secondary-blue ${isProductPage ? 'mt-[1vw] mobile:mt-0 mobile:relative' : 'absolute'} top-[32px] mobile:p-[0px] mobile:top-0 left-0 right-0 z-10 m-auto drop-shadow-lg`}
-			role="region"
-		>
-			<div className="flex flex-col md:flex-row sm:flex-row mobile:flex-row justify-between items-center px-28 mobile:px-10 md:px-14 sm:px-12">
+		<header className={headerClassName}>
+			<div className="relative grid min-h-[88px] grid-cols-[minmax(190px,1fr)_auto_minmax(190px,1fr)] items-center gap-6 px-8 lg:px-10 mobile:min-h-[54px] mobile:grid-cols-3 mobile:gap-0 mobile:px-3">
+				<button
+					type="button"
+					aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+					aria-expanded={isMenuOpen}
+					onClick={() => setIsMenuOpen(open => !open)}
+					className="hidden mobile:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-cyan-600 transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-blue"
+				>
+					<span className="sr-only">Menú</span>
+					<span className="flex w-6 flex-col gap-[5px]" aria-hidden="true">
+						<span className={`h-[2px] w-6 rounded bg-current transition ${isMenuOpen ? 'translate-y-[7px] rotate-45' : ''}`} />
+						<span className={`h-[2px] w-6 rounded bg-current transition ${isMenuOpen ? 'opacity-0' : ''}`} />
+						<span className={`h-[2px] w-6 rounded bg-current transition ${isMenuOpen ? '-translate-y-[7px] -rotate-45' : ''}`} />
+					</span>
+				</button>
 
-				{/* 1. LOGO DESKTOP (Izquierda en PC) */}
-				{/* mobile:hidden lo oculta en móviles */}
-				<Link href="/" className="mobile:hidden">
+				<Link href="/" aria-label="Busco Repuestos, inicio" className="shrink-0 mobile:absolute mobile:left-1/2 mobile:top-1/2 mobile:-translate-x-1/2 mobile:-translate-y-1/2">
 					<Image
 						src="/nuevo-logo-buscorepuestos.png"
-						alt="Header"
+						alt="BuscoRepuestos.com"
 						width={150}
-						height={50}
+						height={63}
 						priority
+						className="h-auto w-[165px] mobile:w-[116px]"
 					/>
 				</Link>
 
-				{/* 2. HAMBURGUESA (Izquierda en Móvil) */}
-				{/* hidden mobile:block lo muestra SOLO en móviles */}
-				<Image
-					src="/hamburguesa.svg"
-					alt="Hamburguesa"
-					width={40}
-					height={40}
-					onClick={toggleMenu}
-					className="hidden mobile:block mobile:w-[7.5vw] mobile:h-[7.5vw] cursor-pointer"
-				/>
-
-				{/* 3. LOGO MOBILE (Centro en Móvil) */}
-				{/* hidden mobile:block lo muestra SOLO en móviles */}
-				<Link href="/" className="hidden mobile:block">
-					<Image
-						src="/nuevo-logo-buscorepuestos.png"
-						alt="IconoMobile"
-						width={390}   // ← ancho máximo real en móvil (33vw de ~390px = ~130px, x3 Retina = 390px)
-						height={163}  // ← proporcional
-						className="mobile:block mobile:w-[33vw] mobile:h-[14vw]"
-						priority
-						sizes="33vw"  // ← le indica al navegador que es 33% del viewport
-					/>
-				</Link>
-
-				{/* 4. ENLACES PRINCIPALES (Centro en Desktop) */}
-				{/* mobile:hidden lo oculta en móviles para evitar el flash */}
-				<div className="mobile:hidden flex flex-col md:flex-row sm:flex-row gap-4 md:gap-[64px] mb-4 md:mb-0 sm:mb-0">
-					{principalMenuLinks.map((link, index) => (
+				<nav aria-label="Navegación principal" className="mobile:hidden flex items-center justify-center gap-3 lg:gap-5">
+					{principalMenuLinks.map(link => (
 						<Link
-							key={index}
+							key={link.href}
 							href={link.href}
-							className="lg:text-[1.4vw] md:text-[1.5vw] sm:text-[2.3vw] transition duration-300 ease-in-out hover:underline font-semibold"
-							style={{ color: 'var(--neutro300)' }}
+							aria-current={isActive(link.href) ? 'page' : undefined}
+							className={`rounded-xl px-3 py-2 text-[15px] font-semibold transition lg:px-4 lg:text-[26px] ${isActive(link.href) ? 'bg-cyan-50 text-cyan-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-950'}`}
 						>
 							{link.label}
 						</Link>
 					))}
-				</div>
+				</nav>
 
-				{/* 5. CARRITO (Derecha en ambos) */}
-				<div className="flex flex-row gap-7">
-					<div className="relative flex flex-col items-center">
-						<Link href="/verificacion-pago">
-							<Image
-								src="/CARRITO.svg"
-								alt="Cart"
-								width={30}
-								height={30}
-								className="mobile:w-[8vw] mobile:h-[8vw] cursor-pointer"
-							/>
-							{cartCount > 0 && (
-								<span className="absolute -top-1 right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">
-									{cartCount}
-								</span>
-							)}
-						</Link>
-						<p className="mobile:hidden text-[0.8vw] text-secondary-blue">
-							Carrito
-						</p>
-					</div>
-				</div>
+				<Link href="/verificacion-pago" aria-label={`Carrito${cartCount ? `, ${cartCount} productos` : ''}`} className="relative col-start-3 flex h-14 w-fit items-center justify-self-end rounded-xl px-3 transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-secondary-blue mobile:h-10 mobile:w-10 mobile:justify-self-end mobile:p-1">
+					<Image src="/CARRITO.svg" alt="" width={38} height={38} className="h-9 w-9 mobile:h-8 mobile:w-8" />
+					{cartCount > 0 && <span className="absolute right-1 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold text-white mobile:-right-0.5 mobile:-top-0.5">{cartCount}</span>}
+					<span className="mobile:hidden ml-2 text-base font-semibold text-slate-700">Carrito</span>
+				</Link>
 			</div>
 
-			{/* MENU SECUNDARIO DESKTOP */}
-			<div className="mobile:hidden">
-				<div className="w-full h-[2px] bg-secondary-blue my-2 md:my-0 sm:my-0" />
-				<div className="flex flex-wrap justify-between gap-4 px-4 md:px-[43px] pt-3">
-					{secondaryMenuLinks.map((link, index) => (
-							<Link
-								key={index}
-								href={link.href}
-								className="lg:text-[1vw] md:text-[1.3vw] sm:text-[1.4vw] transition duration-300 ease-in-out hover:underline font-semibold"
-								style={{ color: 'var(--neutro300)' }}
-							>
-								{link.label}
-							</Link>
-					))}
-				</div>
-			</div>
+			<nav aria-label="Categorías" className="mobile:hidden flex min-h-[54px] items-center justify-center gap-2 border-t border-slate-100 px-6 py-2 lg:gap-5 lg:px-10">
+				{secondaryMenuLinks.map(link => (
+							<Link key={link.href} href={link.href} aria-current={isActive(link.href) ? 'page' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-2 text-[14px] font-semibold transition lg:px-3 lg:text-[15px] ${isActive(link.href) ? 'bg-cyan-50 text-cyan-800' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}>
+						{link.label}
+					</Link>
+				))}
+			</nav>
 
-			{/* MENU DESPLEGABLE MOBILE */}
-			{/* CORRECCIÓN: Usamos renderizado condicional de React {isMenuOpen && ...} 
-			    para asegurar que respeta el estado, y mantenemos la clase mobile:block 
-				para asegurarnos de que el diseño sea correcto cuando se monte */}
 			{isMenuOpen && (
-				<div
-					data-testid="Menu"
-					className="hidden mobile:block absolute top-[12.8vw] left-0 right-0 bg-custom-white shadow-md z-20"
-				>
-					<div className="flex flex-col items-start border-t border-secondary-blue">
-						{principalMenuLinks.map((link, index) => (
-							<div
-								key={index}
-								className="w-full flex flex-col"
-								data-testid={
-									link.label === 'Tienda'
-										? 'secondary-toggle'
-										: undefined
-								}
-							>
-								<Link
-									key={index}
-									href={link.href}
-									className="text-[4vw] font-semibold"
-									style={{ color: 'var(--neutro300)' }}
-									onClick={closeMenu}
-								>
-									<div className="w-full flex items-center hover:bg-gray-100 h-[10vw] border-secondary-blue border-b-[1px] pl-14">
-										{link.label}
-									</div>
+				<nav data-testid="Menu" aria-label="Menú móvil" className="hidden mobile:block absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+					{principalMenuLinks.map(link => (
+						<div key={link.href}>
+							<div className="flex items-center">
+								<Link href={link.href} onClick={() => setIsMenuOpen(false)} aria-current={isActive(link.href) ? 'page' : undefined} className={`flex min-h-12 flex-1 items-center rounded-xl px-4 text-sm font-semibold ${isActive(link.href) ? 'bg-cyan-50 text-cyan-800' : 'text-slate-700 hover:bg-slate-50'}`}>
+									{link.label}
 								</Link>
-								{link.label === 'Tienda' &&
-									isSecondaryMenuOpen && (
-										<div
-											data-testid="secondary-menu"
-											className="flex flex-col"
-										>
-											{secondaryMenuLinks.map(
-												(sublink, subindex) => (
-													<Link
-														key={subindex}
-														href={sublink.href}
-														className="w-full text-[4vw] py-4 font-semibold hover:bg-gray-100 h-[10vw] border-secondary-blue border-b-[1px] pl-28"
-														style={{
-															color: 'var(--neutro300)',
-														}}
-														onClick={closeMenu}
-													>
-														{sublink.label}
-													</Link>
-												)
-											)}
-										</div>
-									)}
+								{link.label === 'Tienda' && <button type="button" aria-label="Mostrar categorías" aria-expanded={isSecondaryMenuOpen} onClick={() => setIsSecondaryMenuOpen(open => !open)} className="mr-2 flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"><span className={`transition ${isSecondaryMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true">⌄</span></button>}
 							</div>
-						))}
-					</div>
-				</div>
+							{link.label === 'Tienda' && isSecondaryMenuOpen && <div data-testid="secondary-menu" className="ml-4 border-l border-cyan-100 py-1 pl-3">{secondaryMenuLinks.map(sublink => <Link key={sublink.href} href={sublink.href} onClick={() => setIsMenuOpen(false)} className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-cyan-800">{sublink.label}</Link>)}</div>}
+						</div>
+					))}
+				</nav>
 			)}
-		</section>
+		</header>
 	)
 }
