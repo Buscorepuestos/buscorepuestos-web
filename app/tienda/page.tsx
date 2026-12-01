@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import StoreClient from './StoreClient'
 
 export const metadata: Metadata = {
@@ -11,5 +12,9 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-	return <StoreClient />
+	return (
+		<Suspense fallback={<div className="mx-auto max-w-[1170px] px-4 py-12" aria-busy="true">Cargando tienda…</div>}>
+			<StoreClient />
+		</Suspense>
+	)
 }
