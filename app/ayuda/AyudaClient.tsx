@@ -1,7 +1,6 @@
 'use client'
 import { Disclosure } from '@headlessui/react'
 import { ChevronRightIcon } from '@heroicons/react/24/outline'
-import './ayuda.css'
 
 const FaqAccordion = () => {
     const faqItems = [

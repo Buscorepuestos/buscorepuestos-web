@@ -1,7 +1,6 @@
 'use client'
 import React, { useRef } from 'react'
 import Image from 'next/image'
-import './sobre-nosotros.css'
 
 const Page = () => {
 	const sliderRef = useRef<HTMLDivElement | null>(null)

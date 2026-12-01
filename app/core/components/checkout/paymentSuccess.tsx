@@ -5,7 +5,6 @@ import { useDispatch } from 'react-redux';
 import { clearCart } from '../../../redux/features/shoppingCartSlice';
 import Swal from 'sweetalert2';
 import Image from 'next/image';
-import './success.css';
 
 const PaymentSuccess = () => {
     const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
