@@ -1,22 +1,20 @@
-'use client'
 import React from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRelatedProducts } from '../../../hooks/useRelatedProducts'
+import type { RelatedProduct } from '../../../services/products/products.service'
 
 interface RelatedProductsProps {
-    productId: string
+	products: RelatedProduct[]
     brand: string
 }
 
-const RelatedProducts: React.FC<RelatedProductsProps> = ({ productId, brand }) => {
-    const { related, loading } = useRelatedProducts(productId)
+const RelatedProducts = ({ products, brand }: RelatedProductsProps) => {
 
     const brandLabel = brand
         ? brand.charAt(0).toUpperCase() + brand.slice(1).toLowerCase()
         : 'este vehículo'
 
-    if (!loading && related.length === 0) return null
+	if (products.length === 0) return null
 
     return (
         <div className="mt-5 mobile:mt-[2vw] mb-5 mobile:mb-[10vw]">
@@ -31,20 +29,7 @@ const RelatedProducts: React.FC<RelatedProductsProps> = ({ productId, brand }) =
             {/* Carrusel horizontal */}
             <div className="flex gap-3 mobile:gap-[3vw] overflow-x-auto px-6 mobile:px-[4vw] pb-2 mobile:pb-[2vw] scrollbar-hide">
 
-                {/* Skeleton loader */}
-                {loading && [1, 2, 3].map(i => (
-                    <div
-                        key={i}
-                        className="flex-shrink-0 w-[180px] mobile:w-[42vw] bg-white rounded-2xl border border-gray-200 p-3 mobile:p-[3vw] animate-pulse"
-                    >
-                        <div className="w-full h-[120px] mobile:h-[30vw] bg-gray-200 rounded-xl mb-2 mobile:mb-[2vw]" />
-                        <div className="h-3 mobile:h-[3vw] bg-gray-200 rounded mb-2 mobile:mb-[2vw] w-3/4" />
-                        <div className="h-4 mobile:h-[4vw] bg-gray-200 rounded w-1/3" />
-                    </div>
-                ))}
-
-                {/* Cards reales */}
-                {!loading && related.map(item => (
+				{products.map(item => (
                     <Link
                         key={item._id}
                         href={`/producto/${item._id}`}

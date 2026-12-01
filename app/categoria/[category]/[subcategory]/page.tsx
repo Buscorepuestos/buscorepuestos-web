@@ -2,9 +2,11 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { environment } from '../../../environment/environment'
 import { toSlug } from '../../../lib/productSeo'
+import { createBreadcrumbListStructuredData, serializeStructuredData } from '../../../lib/categoryStructuredData'
 import CategoryStore from '../store'
-import { categorySlug, getSubcategoryEntries, loadPublicCategory, resolveCategory } from '../../taxonomy'
+import { categorySlug, getPublicProductCount, getSubcategoryEntries, isPublicCategoryIndexable, loadPublicCategory, loadPublicCategoryProducts, resolveCategory } from '../../taxonomy'
 
 export const revalidate = 300
 
@@ -24,14 +26,20 @@ export async function generateMetadata({ params }: { params: Promise<{ category:
 	const category = resolveCategory(categoryRoute)
 	const subcategory = category && await resolveSubcategory(category, subcategoryRoute)
 	if (!category || !subcategory) return { title: 'Subcategoría no encontrada | Buscorepuestos', robots: { index: false, follow: false } }
-	const canonical = `https://www.buscorepuestos.com/categoria/${categorySlug(category)}/${subcategory.slug}`
-	const title = `${subcategory.name}: repuestos y piezas | Buscorepuestos`
-	const description = `Encuentra ${subcategory.name.toLocaleLowerCase('es')} de ${category.toLocaleLowerCase('es')}. Consulta piezas disponibles y revisa su referencia y compatibilidad.`
+	const categoryPath = categorySlug(category)
+	const products = await loadPublicCategoryProducts(categoryPath, subcategory.slug)
+	const canonical = `${environment.base_url}/categoria/${categoryPath}/${subcategory.slug}`
+	const title = `${subcategory.name} de ${category}: repuestos y piezas | Buscorepuestos`
+	const productCount = getPublicProductCount(products)
+	const description = products
+		? `Encuentra ${productCount} piezas publicadas de ${subcategory.name.toLocaleLowerCase('es')} en ${category.toLocaleLowerCase('es')}. Consulta referencias y compatibilidad.`
+		: `Explora ${subcategory.name.toLocaleLowerCase('es')} de ${category.toLocaleLowerCase('es')} y consulta referencias y compatibilidad en cada ficha.`
 	return {
 		title,
 		description,
 		alternates: { canonical },
 		openGraph: { title, description, url: canonical },
+		...(!isPublicCategoryIndexable(products) ? { robots: { index: false, follow: true } } : {}),
 	}
 }
 
@@ -52,8 +60,15 @@ export default async function SubcategoryPage({
 	const sortOrder = query.sortOrder === 'asc' || query.sortOrder === 'desc' ? query.sortOrder : undefined
 	const parentPath = `/categoria/${categorySlug(category)}`
 	const basePath = `${parentPath}/${subcategory.slug}`
+	const breadcrumbData = createBreadcrumbListStructuredData([
+		{ name: 'Inicio', url: environment.base_url },
+		{ name: categoryLabel, url: `${environment.base_url}${parentPath}` },
+		{ name: subcategory.name, url: `${environment.base_url}${basePath}` },
+	])
 
 	return (
+		<>
+		<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(breadcrumbData) }} />
 		<main className="min-h-screen bg-[#f4f7fb] pb-16">
 			<div className="mx-auto w-full max-w-[154rem] px-4 pt-[18rem] mobile:pt-[18vw] sm:px-8 lg:px-10">
 				<nav aria-label="Migas de pan" className="mb-5 flex flex-wrap items-center gap-2 text-[1.35rem] font-medium text-slate-500">
@@ -71,7 +86,7 @@ export default async function SubcategoryPage({
 							<p className="mb-2 text-[1.25rem] font-bold uppercase tracking-[0.16em] text-[#079da8]">Piezas de {categoryLabel}</p>
 							<h1 className="text-[4rem] font-bold leading-[1.05] tracking-tight text-slate-950 sm:text-[5.2rem]">{subcategory.name}</h1>
 							<p className="mt-3 max-w-[70rem] text-[1.5rem] leading-relaxed text-slate-600 sm:text-[1.65rem]">
-								Consulta las piezas disponibles, compara referencias y revisa la compatibilidad del vehículo antes de elegir.
+								Encuentra {subcategory.name.toLocaleLowerCase('es')} dentro de {categoryLabel.toLocaleLowerCase('es')}. Compara referencias y consulta la compatibilidad indicada en cada ficha.
 							</p>
 						</div>
 						<Link href={parentPath} className="inline-flex min-h-[4.8rem] shrink-0 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-[1.4rem] font-bold text-slate-700 transition hover:border-[#0aa7b1] hover:bg-[#f1fbfb] hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
@@ -96,5 +111,6 @@ export default async function SubcategoryPage({
 				</div>
 			</div>
 		</main>
+		</>
 	)
 }
