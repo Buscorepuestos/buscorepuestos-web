@@ -14,9 +14,10 @@ import { FreeMode, Navigation, Thumbs, Pagination, Zoom } from 'swiper/modules';
 
 interface CarouselProps {
     images: { image: string }[];
+    productTitle: string;
 }
 
-export default function Carousel({ images }: CarouselProps) {
+export default function Carousel({ images, productTitle }: CarouselProps) {
     const swiperRef = useRef<SwiperType | null>(null);
     const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
     const [isExpanded, setIsExpanded] = useState(false);
@@ -46,12 +47,14 @@ export default function Carousel({ images }: CarouselProps) {
             >
                 {images.map((image, index) => (
                     <SwiperSlide key={index}>
-                        <div className="swiper-zoom-container">
+                        <div className="swiper-zoom-container relative h-full w-full">
                             <Image
                                 src={image.image}
-                                alt={`Main Carousel Image ${index}`}
-                                width={800}
-                                height={10}
+                                alt={`Fotografía ${index + 1} de ${productTitle}`}
+                                title={`Fotografía ${index + 1} de ${productTitle}`}
+                                fill
+                                sizes="(max-width: 640px) 100vw, 50vw"
+                                priority={index === 0}
                                 className="carousel-image-p"
                             />
                         </div>
@@ -72,13 +75,16 @@ export default function Carousel({ images }: CarouselProps) {
                 >
                     {images.map((image, index) => (
                         <SwiperSlide key={index}>
+                            <div className="relative h-full w-full">
                             <Image
                                 src={image.image}
-                                alt={`Thumbnail Carousel Image ${index}`}
-                                width={200}
-                                height={5}
+                                alt={`Miniatura ${index + 1} de ${productTitle}`}
+                                title={`Miniatura ${index + 1} de ${productTitle}`}
+                                fill
+                                sizes="(max-width: 1300px) 20vw, 15vw"
                                 className="carousel-thumb-images"
                             />
+                            </div>
                         </SwiperSlide>
                     ))}
                 </Swiper>
@@ -163,12 +169,13 @@ export default function Carousel({ images }: CarouselProps) {
                         >
                             {images.map((image, index) => (
                                 <SwiperSlide key={index}>
-                                    <div className="swiper-zoom-container">
+                                    <div className="swiper-zoom-container relative h-full w-full">
                                         <Image
                                             src={image.image}
-                                            alt={`Expanded Carousel Image ${index}`}
-                                            width={1200}
-                                            height={15}
+                                            alt={`Fotografía ampliada ${index + 1} de ${productTitle}`}
+                                            title={`Fotografía ampliada ${index + 1} de ${productTitle}`}
+                                            fill
+                                            sizes="(max-width: 640px) 97vw, 90vw"
                                             className="carousel-image-expanded"
                                         />
                                     </div>
@@ -189,13 +196,16 @@ export default function Carousel({ images }: CarouselProps) {
                             >
                                 {images.map((image, index) => (
                                     <SwiperSlide key={index}>
+                                        <div className="relative h-full w-full">
                                         <Image
                                             src={image.image}
-                                            alt={`Thumbnail Expanded Image ${index}`}
-                                            width={200}
-                                            height={5}
+                                            alt={`Miniatura ampliada ${index + 1} de ${productTitle}`}
+                                            title={`Miniatura ampliada ${index + 1} de ${productTitle}`}
+                                            fill
+                                            sizes="(max-width: 1300px) 20vw, 15vw"
                                             className="carousel-thumb-images-expanded"
                                         />
+                                        </div>
                                     </SwiperSlide>
                                 ))}
                             </Swiper>

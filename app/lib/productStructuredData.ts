@@ -86,6 +86,7 @@ export function createProductStructuredData(
 				name: product.title,
 				...(product.observations ? { description: product.observations } : {}),
 				...(images.length > 0 ? { image: images } : {}),
+				...(hasValue(product.sku) ? { sku: String(product.sku).trim() } : {}),
 				...(hasValue(product.mainReference) ? { mpn: String(product.mainReference).trim() } : {}),
 				...(itemCondition ? { additionalProperty: [...additionalProperty, { '@type': 'PropertyValue', name: 'Estado de la pieza', value: product.condition?.trim() || (product.isNewProduct ? 'Nuevo' : 'Segunda mano') }] } : additionalProperty.length ? { additionalProperty } : {}),
 				offers: offer,
