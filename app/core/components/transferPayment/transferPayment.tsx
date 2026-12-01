@@ -15,6 +15,7 @@ import { clearCart } from '../../../redux/features/shoppingCartSlice';
 
 interface TransferData {
 	banco: string
+	concepto: string
 	beneficiario: string
 	iban: string
 	bic: string
