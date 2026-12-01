@@ -16,10 +16,12 @@ import Warranties from '../../core/components/warranties/Warranties'
 import RelatedProducts from '../../core/components/relatedProducts/RelatedProducts'
 import ProductBreadcrumbs from '../../core/components/productSeo/ProductBreadcrumbs'
 import ProductContextLinks from '../../core/components/productSeo/ProductContextLinks'
+import ProductSeoDetails from '../../core/components/productSeo/ProductSeoDetails'
 import ValidadorMatricula from '../../core/components/matriculaInput/MatriculaInput'
 import { getEquivalentReferences, getProductSeoLinks } from '../../lib/productSeo'
 import { createProductStructuredData, serializeStructuredData } from '../../lib/productStructuredData'
 import { getProductCondition } from '../../lib/productPresentation'
+import { buildProductSeoPresentation } from '../../lib/productSeoTemplate'
 import '../product.css'
 const paymentOptions = [
 	{
@@ -72,18 +74,18 @@ const fetchProductData = async (id: string): Promise<ProductMongoInterface | nul
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
 	const { id } = await params
 	const data = await fetchProductData(id)
-	if (!data) return { title: 'Producto no encontrado | Buscorepuestos', robots: { index: false, follow: false } }
+	if (!data || data.isPublished === false) return { title: 'Producto no encontrado | Buscorepuestos', robots: { index: false, follow: false } }
 	const canonical = `${environment.base_url}/producto/${encodeURIComponent(id)}`
-	const description = `Compra ${data.title} en Buscorepuestos.com. ${data.version} - ${data.engine}`
+	const seo = buildProductSeoPresentation(data, canonical)
 
 	return {
-		title: data.title,
-		description,
+		title: seo.title,
+		description: seo.description,
 		alternates: { canonical },
-		robots: { index: true, follow: true },
+		robots: { index: seo.indexable, follow: true },
 		openGraph: {
-			title: data.title,
-			description,
+			title: seo.title,
+			description: seo.description,
 			url: canonical,
 			type: 'website',
 			images: data.images?.map((image) => ({ url: image })) || [],
@@ -109,7 +111,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function Product({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = await params
 	const data = await fetchProductData(id)
-	if (!data) notFound()
+	if (!data || data.isPublished === false) notFound()
 	const relatedRes = await fetch(
 		`${environment.api.url}/products/related/${id}?limit=8`,
 		{ cache: 'no-store' }
@@ -145,6 +147,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 	const productSeoLinks = getProductSeoLinks(data)
 	const equivalentReferences = getEquivalentReferences(data)
 	const canonicalUrl = `${environment.base_url}/producto/${encodeURIComponent(id)}`
+	const seoPresentation = buildProductSeoPresentation(data, canonicalUrl)
 	const productStructuredData = createProductStructuredData(data, canonicalUrl, productSeoLinks, equivalentReferences)
 
 	return (
@@ -158,10 +161,11 @@ export default async function Product({ params }: { params: Promise<{ id: string
 						{data && (
 							<div className="hidden mobile:block">
 								<ProductTitle
-									title={data.title}
+									title={seoPresentation.h1}
 									refNumber={data.mainReference}
 									productName={data.version}
 									imageSrc="/COMPARTIR.svg"
+									showSecondaryDetails={false}
 								/>
 							</div>
 						)}
@@ -199,9 +203,8 @@ export default async function Product({ params }: { params: Promise<{ id: string
 							</div>
 						</div>
 						<Carousel
-							images={
-								data?.images.map((image) => ({ image })) || []
-							}
+							images={data?.images.map((image) => ({ image })) || []}
+							productTitle={data.title}
 						/>
 
 						<Facilities isProductPage={true} />
@@ -236,10 +239,11 @@ export default async function Product({ params }: { params: Promise<{ id: string
 						{data && (
 							<div className="block mobile:hidden">
 								<ProductTitle
-									title={data.title}
+									title={seoPresentation.h1}
 									refNumber={data.mainReference}
 									productName={data.version}
 									imageSrc="/COMPARTIR.svg"
+									showSecondaryDetails={false}
 								/>
 							</div>
 						)}
@@ -328,6 +332,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 						</div>
 					</div>
 				</div>
+				<ProductSeoDetails product={data} />
 			</div>
 		</>
 	)

@@ -28,6 +28,7 @@ export interface ProductMongoInterface {
     distributorReference: string;
     mainReference: string;
     buscorepuestosReference: string;
+    sku?: string;
     enhancedImageScript?: boolean;
     createdAt: string;
     updatedAt?: string;
@@ -42,6 +43,7 @@ export interface ProductMongoInterface {
     brand: string;
     articleModel: string;
     isNewProduct: boolean;
+    isPublished?: boolean;
     condition?: string;
     rating?: number;
     distributorProvince?: string;
