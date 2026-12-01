@@ -1,4 +1,3 @@
-import axios from 'axios'
 import Image from 'next/image'
 import Link from 'next/link'
 import { environment } from '../../environment/environment'
@@ -43,16 +42,14 @@ export default async function CategoryStore({
 	let response: ProductSearchResponse | null = null
 	let unavailable = false
 	try {
-		const result = await axios.get<ProductSearchResponse>(`${environment.api.url}/products/search`, {
-			params: {
-				category: categorySlug,
-				...(subcategorySlug ? { subcategory: subcategorySlug } : {}),
-				page,
-				...(sortOrder ? { sortOrder } : {}),
-			},
-			timeout: 10000,
+		const params = new URLSearchParams({ category: categorySlug, page: String(page) })
+		if (subcategorySlug) params.set('subcategory', subcategorySlug)
+		if (sortOrder) params.set('sortOrder', sortOrder)
+		const result = await fetch(`${environment.api.url}/products/search?${params.toString()}`, {
+			next: { revalidate: 300, tags: [`category-products-${categorySlug}-${subcategorySlug || 'all'}`] },
 		})
-		response = result.data
+		if (!result.ok) throw new Error(`Category API returned HTTP ${result.status}`)
+		response = await result.json()
 	} catch (error) {
 		unavailable = true
 		console.error(`Unable to load ${subcategory || category} category products:`, error)
