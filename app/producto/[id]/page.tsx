@@ -18,6 +18,8 @@ import ProductBreadcrumbs from '../../core/components/productSeo/ProductBreadcru
 import ProductContextLinks from '../../core/components/productSeo/ProductContextLinks'
 import ValidadorMatricula from '../../core/components/matriculaInput/MatriculaInput'
 import { getEquivalentReferences, getProductSeoLinks } from '../../lib/productSeo'
+import { createProductStructuredData, serializeStructuredData } from '../../lib/productStructuredData'
+import { getProductCondition } from '../../lib/productPresentation'
 import '../product.css'
 const paymentOptions = [
 	{
@@ -142,9 +144,12 @@ export default async function Product({ params }: { params: Promise<{ id: string
 		: 'Vehículo'
 	const productSeoLinks = getProductSeoLinks(data)
 	const equivalentReferences = getEquivalentReferences(data)
+	const canonicalUrl = `${environment.base_url}/producto/${encodeURIComponent(id)}`
+	const productStructuredData = createProductStructuredData(data, canonicalUrl, productSeoLinks, equivalentReferences)
 
 	return (
 		<>
+			<script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeStructuredData(productStructuredData) }} />
 			<ProductBreadcrumbs links={productSeoLinks} productTitle={data.title} />
 			<ProductContextLinks links={productSeoLinks} references={equivalentReferences} />
 			<div className="product-page-background min-h-screen">
@@ -213,6 +218,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 									observations={data.observations}
 									vehicleBrand={data.brand}
 									articleModel={data.articleModel}
+									condition={data.condition && !['-', '—'].includes(data.condition.trim()) ? data.condition : getProductCondition(data.isNewProduct)}
 								/>
 							)}
 						</div>
@@ -300,6 +306,8 @@ export default async function Product({ params }: { params: Promise<{ id: string
 									oemReference={data.mainReference}
 									observations={data.observations}
 									vehicleBrand={data.brand}
+									articleModel={data.articleModel}
+									condition={data.condition && !['-', '—'].includes(data.condition.trim()) ? data.condition : getProductCondition(data.isNewProduct)}
 								/>
 							)}
 						</div>
