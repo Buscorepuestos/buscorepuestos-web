@@ -39,6 +39,7 @@ interface ProductInfoProps {
     observations: string;
     vehicleBrand?: string;
     articleModel?: string;
+    condition?: string;
 }
 
 const ProductInfo: React.FC<ProductInfoProps> = ({
@@ -48,7 +49,8 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
     oemReference,
     observations,
     vehicleBrand,
-    articleModel
+    articleModel,
+    condition,
 }) => {
 
     const [isOpen, setIsOpen] = useState(false)
@@ -64,6 +66,7 @@ const ProductInfo: React.FC<ProductInfoProps> = ({
             <p>{engineCode}</p>
             <p className="font-semibold mt-2">Referencia principal OEM</p>
             <p>{oemReference}</p>
+            {condition && <><p className="font-semibold mt-2">Estado de la pieza</p><p>{condition}</p></>}
             <p className="font-semibold mt-2">Observaciones</p>
             <p className="text-justify">{observations}</p>
         </div>
