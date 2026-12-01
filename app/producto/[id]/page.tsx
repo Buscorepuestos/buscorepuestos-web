@@ -117,7 +117,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 		{ cache: 'no-store' }
 	).then(r => r.json()).catch(() => ({ data: [] }))
 
-	const relatedProducts = relatedRes.data || []
+	const relatedProducts = Array.isArray(relatedRes.data) ? relatedRes.data : []
 	let metasyncProduct: AxiosResponse<PartInterface> | null = null
 
 	// if (data.isMetasync) {
@@ -318,7 +318,7 @@ export default async function Product({ params }: { params: Promise<{ id: string
 						</div>
 
 						{/* ── CROSS-SELL — mobile ── */}
-						<RelatedProducts productId={id} brand={data.brand} />
+						<RelatedProducts products={relatedProducts} brand={data.brand} />
 						<div className="sm:hidden">
 							<ValidadorMatricula productTitle={data?.title || data?.subcategory || 'Repuesto'} />
 						</div>
