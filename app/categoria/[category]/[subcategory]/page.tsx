@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { toSlug } from '../../../lib/productSeo'
@@ -81,15 +82,17 @@ export default async function SubcategoryPage({
 				</header>
 
 				<div className="mt-9">
-					<CategoryStore
-						category={categoryLabel}
-						categorySlug={categorySlug(category)}
-						subcategory={subcategory.name}
-						subcategorySlug={subcategory.slug}
-						page={page}
-						sortOrder={sortOrder}
-						basePath={basePath}
-					/>
+					<Suspense fallback={<section aria-label="Cargando productos" aria-busy="true" className="grid animate-pulse gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{Array.from({ length: 8 }, (_, index) => <div key={index} className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white"><div className="aspect-[1.35/1] bg-slate-200" /><div className="space-y-3 p-5"><div className="h-5 rounded bg-slate-200" /><div className="h-4 w-2/3 rounded bg-slate-100" /></div></div>)}</section>}>
+						<CategoryStore
+							category={categoryLabel}
+							categorySlug={categorySlug(category)}
+							subcategory={subcategory.name}
+							subcategorySlug={subcategory.slug}
+							page={page}
+							sortOrder={sortOrder}
+							basePath={basePath}
+						/>
+					</Suspense>
 				</div>
 			</div>
 		</main>

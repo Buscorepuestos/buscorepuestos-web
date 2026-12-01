@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { categories } from '../../core/components/filters/categories'
@@ -96,9 +97,25 @@ export default async function CategoryPage({
 				</div>
 
 				<div className="mt-10">
-					<CategoryStore category={categoryLabel} categorySlug={productCategorySlug} page={page} sortOrder={sortOrder} basePath={`/categoria/${productCategorySlug}`} />
+					<Suspense fallback={<CategoryProductsFallback />}>
+						<CategoryStore category={categoryLabel} categorySlug={productCategorySlug} page={page} sortOrder={sortOrder} basePath={`/categoria/${productCategorySlug}`} />
+					</Suspense>
 				</div>
 			</div>
 		</main>
+	)
+}
+
+function CategoryProductsFallback() {
+	return (
+		<section aria-label="Cargando productos" aria-busy="true" className="animate-pulse">
+			<div className="mb-5 h-9 w-64 rounded-lg bg-slate-200" />
+			<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+				{Array.from({ length: 8 }, (_, index) => <div key={index} className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white">
+					<div className="aspect-[1.35/1] bg-slate-200" />
+					<div className="space-y-3 p-5"><div className="h-5 rounded bg-slate-200" /><div className="h-4 w-2/3 rounded bg-slate-100" /><div className="h-8 w-1/2 rounded bg-slate-100" /></div>
+				</div>)}
+			</div>
+		</section>
 	)
 }

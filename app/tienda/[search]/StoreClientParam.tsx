@@ -79,6 +79,11 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
         const savedResults = sessionStorage.getItem('storeParamSearchResults');
         if (savedResults) {
             const snapshot = JSON.parse(savedResults);
+            const currentUrl = window.location.pathname + window.location.search;
+            if (snapshot.sourceUrl !== currentUrl) {
+                sessionStorage.removeItem('storeParamSearchResults');
+                return;
+            }
             setInputValue(snapshot.searchTerm ?? decodeURIComponent(search || ''));
             setSelectedSubcategory(snapshot.selectedSubcategory ?? null);
             setSelectedBrand(snapshot.selectedBrand ?? null);
@@ -212,6 +217,7 @@ export default function Store({ params }: { params: Promise<{ search: string }> 
 
     const handleProductClick = (productId: string) => {
         sessionStorage.setItem('storeParamSearchResults', JSON.stringify({
+            sourceUrl: window.location.pathname + window.location.search,
             results: products,
             totalPages,
             currentPage,
