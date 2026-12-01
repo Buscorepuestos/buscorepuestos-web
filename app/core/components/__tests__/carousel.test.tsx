@@ -13,11 +13,14 @@ describe('Carousel', () => {
 		{ image: '/image2.jpg' },
 		{ image: '/image3.jpg' },
 	]
+	const productTitle = 'Turbocompresor Volkswagen Passat'
 
 	it('renders the main images', () => {
-		render(<Carousel images={images} />)
+		render(<Carousel images={images} productTitle={productTitle} />)
 
-		const mainImages = screen.getAllByAltText(/Main Carousel Image/i)
+		const mainImages = screen.getAllByAltText(
+			/Fotografía \d+ de Turbocompresor Volkswagen Passat/i
+		)
 		expect(mainImages.length).toBe(images.length)
 
 		mainImages.forEach((imageElement, index) => {
@@ -27,10 +30,10 @@ describe('Carousel', () => {
 	})
 
 	it('renders the thumbnail images', () => {
-		render(<Carousel images={images} />)
+		render(<Carousel images={images} productTitle={productTitle} />)
 
 		const thumbnailImages = screen.getAllByAltText(
-			/Thumbnail Carousel Image/i
+			/Miniatura \d+ de Turbocompresor Volkswagen Passat/i
 		)
 		const filteredThumbnailImages = thumbnailImages.filter(
 			(img) =>

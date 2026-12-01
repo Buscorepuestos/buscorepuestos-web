@@ -26,7 +26,7 @@ export default function ProductSeoDetails({ product }: { product: ProductMongoIn
 		['Disponibilidad', typeof product.stock === 'boolean' ? (product.stock ? 'Disponible' : 'No disponible') : ''],
 		['Envío', 'Envío incluido · plazo indicado: 24/72 h'],
 		['Garantía', '2 años · consulta las condiciones de garantía y devolución'],
-	].filter(([, value]) => Boolean(value))
+	].filter((detail): detail is [string, string] => Boolean(detail[1]))
 
 	return (
 		<div className="mx-auto mt-10 w-full max-w-[1540px] px-[2vw] pb-12">
