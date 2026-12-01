@@ -165,7 +165,6 @@ export default async function Product({ params }: { params: Promise<{ id: string
 									refNumber={data.mainReference}
 									productName={data.version}
 									imageSrc="/COMPARTIR.svg"
-									showSecondaryDetails={false}
 								/>
 							</div>
 						)}
@@ -243,7 +242,6 @@ export default async function Product({ params }: { params: Promise<{ id: string
 									refNumber={data.mainReference}
 									productName={data.version}
 									imageSrc="/COMPARTIR.svg"
-									showSecondaryDetails={false}
 								/>
 							</div>
 						)}

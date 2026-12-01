@@ -55,6 +55,7 @@
 	.thumbsSwiper {
 		display: block;
 		height: 6vw;
+		margin-top: 12px;
 	}
 
 	.thumbsSwiper .swiper-slide {

@@ -25,6 +25,14 @@ function normalizeForComparison(value: string): string {
 	return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es').replace(/[^a-z0-9]+/g, ' ').trim()
 }
 
+function formatHeadingSegment(value: string): string {
+	return value.split(/(\s+)/).map(token => {
+		if (!token.trim() || /^[^a-záéíóúñ]+$/i.test(token)) return token
+		if (token.length <= 3 && token === token.toLocaleUpperCase('es')) return token
+		return token.charAt(0).toLocaleUpperCase('es') + token.slice(1).toLocaleLowerCase('es')
+	}).join('')
+}
+
 function uniqueSegments(values: string[]): string[] {
 	const result: string[] = []
 	for (const value of values) {
@@ -117,8 +125,8 @@ export function buildProductSeoPresentation(product: ProductMongoInterface, cano
 	const reference = getReference(product)
 	const descriptiveSegments = uniqueSegments([piece, vehicle, generation, yearRange, position])
 	const identifier = getPublicIdentifier(product)
-	const segments = uniqueSegments([...descriptiveSegments, identifier.value ? `${identifier.label} ${identifier.value}` : ''])
-	const h1 = segments.join(' · ') || clean(product.title) || 'Repuesto'
+	const headingSegments = uniqueSegments([piece, position, vehicle])
+	const h1 = headingSegments.map(formatHeadingSegment).join(' ') || formatHeadingSegment(clean(product.title)) || 'Repuesto'
 	const title = buildSeoTitle(descriptiveSegments, identifier.value, identifier.label)
 	const condition = getCondition(product)
 	const price = formatPrice(product)

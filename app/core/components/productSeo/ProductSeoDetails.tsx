@@ -31,7 +31,7 @@ export default function ProductSeoDetails({ product }: { product: ProductMongoIn
 	return (
 		<div className="mx-auto mt-10 w-full max-w-[1540px] px-[2vw] pb-12">
 			<section aria-labelledby="product-seo-details-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-				<h2 id="product-seo-details-heading" className="text-2xl font-bold text-slate-900 sm:text-3xl">Descripción y compatibilidad</h2>
+				<h2 id="product-seo-details-heading" className="text-[2rem] font-bold text-slate-900 sm:text-[2.5rem]">Descripción y compatibilidad</h2>
 				<p className="mt-3 leading-relaxed text-slate-700">
 					{facts.piece ? `Pieza: ${facts.piece}.` : `Producto: ${product.title}.`}
 					{compatibility ? ` Compatibilidad indicada: ${compatibility}.` : ''}
@@ -55,7 +55,7 @@ export default function ProductSeoDetails({ product }: { product: ProductMongoIn
 			</section>
 
 			{faqs.length > 0 && <section aria-labelledby="product-faq-heading" className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
-				<h2 id="product-faq-heading" className="text-2xl font-bold text-slate-900 sm:text-3xl">Preguntas frecuentes sobre esta pieza</h2>
+				<h2 id="product-faq-heading" className="text-[2rem] font-bold text-slate-900 sm:text-[2.5rem]">Preguntas frecuentes sobre esta pieza</h2>
 				<div className="mt-3 divide-y divide-slate-200">
 					{faqs.map(item => <details key={item.question} className="py-3">
 						<summary className="cursor-pointer font-semibold text-slate-800">{item.question}</summary>
