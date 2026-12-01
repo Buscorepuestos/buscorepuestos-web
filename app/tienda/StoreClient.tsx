@@ -76,6 +76,12 @@ export default function Store() {
 		const savedResults = sessionStorage.getItem('storeSearchResults');
 		if (saved !== null && savedResults) {
 			const snapshot = JSON.parse(savedResults);
+			const currentUrl = window.location.pathname + window.location.search;
+			if (snapshot.sourceUrl !== currentUrl) {
+				sessionStorage.removeItem('storeSearchTerm');
+				sessionStorage.removeItem('storeSearchResults');
+				return;
+			}
 			setInputValue(saved);
 			setSelectedSubcategory(snapshot.selectedSubcategory ?? null);
 			setSelectedCategory(snapshot.selectedCategory ?? null);
@@ -98,6 +104,7 @@ export default function Store() {
 	const handleProductClick = (productId: string) => {
 		sessionStorage.setItem('storeSearchTerm', inputValue);
 		sessionStorage.setItem('storeSearchResults', JSON.stringify({
+			sourceUrl: window.location.pathname + window.location.search,
 			results: searchResults,
 			totalPages,
 			currentPage,
