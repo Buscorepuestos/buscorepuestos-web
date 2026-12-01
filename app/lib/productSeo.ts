@@ -15,6 +15,8 @@ const searchUrl = (filters: Record<string, string> = {}) => {
 function getPublicCategorySlug(category: string): string {
 	if (category.startsWith('CARROCERÍA ')) return 'carroceria'
 	if (category === 'MOTOR / ADMISIÓN / ESCAPE') return 'motor'
+	if (category === 'INTERIOR') return 'interior-habitaculo'
+	if (category === 'DIRECCIÓN / TRANSMISIÓN') return 'suspension-ejes-direccion'
 	return toSlug(category)
 }
 

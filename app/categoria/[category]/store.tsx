@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { environment } from '../../environment/environment'
+import { loadPublicCategoryProducts } from '../taxonomy'
 
 interface ProductSearchResult {
 	_id: string
@@ -42,14 +42,8 @@ export default async function CategoryStore({
 	let response: ProductSearchResponse | null = null
 	let unavailable = false
 	try {
-		const params = new URLSearchParams({ category: categorySlug, page: String(page) })
-		if (subcategorySlug) params.set('subcategory', subcategorySlug)
-		if (sortOrder) params.set('sortOrder', sortOrder)
-		const result = await fetch(`${environment.api.url}/products/search?${params.toString()}`, {
-			next: { revalidate: 300, tags: [`category-products-${categorySlug}-${subcategorySlug || 'all'}`] },
-		})
-		if (!result.ok) throw new Error(`Category API returned HTTP ${result.status}`)
-		response = await result.json()
+		response = await loadPublicCategoryProducts<ProductSearchResult>(categorySlug, subcategorySlug, page, sortOrder)
+		if (!response) throw new Error('Category API did not return products')
 	} catch (error) {
 		unavailable = true
 		console.error(`Unable to load ${subcategory || category} category products:`, error)

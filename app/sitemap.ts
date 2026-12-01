@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next'
 import axios from 'axios'
 import { environment } from './environment/environment'
 import { ProductMongoInterface } from './redux/interfaces/product.interface'
-import { categories } from './core/components/filters/categories'
+import { availableCategoryPages, categorySlug, getSubcategoryEntries, MINIMUM_INDEXABLE_CATEGORY_PRODUCTS } from './categoria/taxonomy'
 import { toSlug } from './lib/productSeo'
 import { isProductSeoIndexable } from './lib/productSeoTemplate'
 
@@ -51,20 +51,43 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		for (const product of products) {
 			if (product?._id) uniqueProducts.set(product._id, product)
 		}
+		const categoryCounts = new Map<string, number>()
+		const subcategoryCounts = new Map<string, number>()
+		for (const product of uniqueProducts.values()) {
+			if (product.isPublished === false || !product.title?.trim()) continue
+			const productCategory = typeof product.category === 'string' ? product.category.trim() : ''
+			const knownCategory = availableCategoryPages.find(item => item.toLocaleLowerCase('es') === productCategory.toLocaleLowerCase('es'))
+			if (!knownCategory) continue
+			const categoryPath = categorySlug(knownCategory)
+			categoryCounts.set(categoryPath, (categoryCounts.get(categoryPath) || 0) + 1)
+			const subcategory = typeof product.subcategory === 'string' ? product.subcategory.trim() : ''
+			if (!subcategory) continue
+			if (!getSubcategoryEntries(knownCategory).some(item => toSlug(item.name) === toSlug(subcategory))) continue
+			const subcategoryPath = `${categoryPath}/${toSlug(subcategory)}`
+			subcategoryCounts.set(subcategoryPath, (subcategoryCounts.get(subcategoryPath) || 0) + 1)
+		}
+		const indexableCategorySlugs = new Set(
+			Array.from(categoryCounts.entries())
+				.filter(([, count]) => count >= MINIMUM_INDEXABLE_CATEGORY_PRODUCTS)
+				.map(([slug]) => slug)
+		)
+		const categoryUrls = Array.from(indexableCategorySlugs).map(slug => ({
+			url: `${environment.base_url}/categoria/${slug}`,
+			changeFrequency: 'weekly' as const,
+			priority: 0.8,
+		}))
+		const subcategoryUrls = Array.from(subcategoryCounts.entries())
+			.filter(([path, count]) => indexableCategorySlugs.has(path.split('/')[0]) && count >= MINIMUM_INDEXABLE_CATEGORY_PRODUCTS)
+			.map(([path]) => ({
+				url: `${environment.base_url}/categoria/${path}`,
+				changeFrequency: 'weekly' as const,
+				priority: 0.6,
+			}))
 
 		return [
 			{ url: environment.base_url, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
-			...Object.keys(categories).map(category => ({
-				url: `${environment.base_url}/categoria/${toSlug(category)}`,
-				changeFrequency: 'weekly' as const,
-				priority: 0.8,
-			})),
-			{ url: `${environment.base_url}/categoria/${toSlug('CARROCERÍA')}`, changeFrequency: 'weekly', priority: 0.8 },
-			...Object.entries(categories).flatMap(([category, subcategories]) => subcategories.map(subcategory => ({
-				url: `${environment.base_url}/categoria/${toSlug(category)}/${toSlug(subcategory)}`,
-				changeFrequency: 'weekly' as const,
-				priority: 0.6,
-			}))),
+			...categoryUrls,
+			...subcategoryUrls,
 			...Array.from(uniqueProducts.values()).filter(isProductSeoIndexable).map(product => ({
 				url: `${environment.base_url}/producto/${encodeURIComponent(product._id)}`,
 				lastModified: product.updatedAt || product.createdAt || new Date(),

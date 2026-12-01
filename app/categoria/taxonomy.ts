@@ -6,14 +6,31 @@ export interface PublicTaxonomySubcategory {
 	name: string
 	slug: string
 	active: boolean
+	productCount?: number
+	searches30d?: number
+	sales90d?: number
 }
 
 export interface PublicTaxonomyCategory {
 	name: string
 	slug: string
 	active: boolean
+	productCount?: number
+	searches30d?: number
+	sales90d?: number
 	subcategories: PublicTaxonomySubcategory[]
 }
+
+export interface PublicCategoryProductsResponse<T = Record<string, unknown>> {
+	data?: T[]
+	currentPage?: number
+	totalPages?: number
+	totalResults?: number
+}
+
+// A small minimum prevents empty or near-empty catalog landing pages from
+// entering the index while the backend taxonomy endpoint is being prepared.
+export const MINIMUM_INDEXABLE_CATEGORY_PRODUCTS = 3
 
 export const menuCategoryAliases: Record<string, string[]> = {
 	'CARROCERÍA': ['CARROCERÍA TRASERA', 'CARROCERÍA FRONTAL', 'CARROCERÍA LATERALES'],
@@ -65,4 +82,35 @@ export async function loadPublicCategory(slug: string): Promise<PublicTaxonomyCa
 	} catch {
 		return null
 	}
+}
+
+export async function loadPublicCategoryProducts<T = Record<string, unknown>>(
+	categorySlugValue: string,
+	subcategorySlug?: string,
+	page = 1,
+	sortOrder?: 'asc' | 'desc'
+): Promise<PublicCategoryProductsResponse<T> | null> {
+	try {
+		const params = new URLSearchParams({ category: categorySlugValue, page: String(page) })
+		if (subcategorySlug) params.set('subcategory', subcategorySlug)
+		if (sortOrder) params.set('sortOrder', sortOrder)
+		const response = await fetch(`${environment.api.url}/products/search?${params.toString()}`, {
+		next: { revalidate: 300, tags: [`category-products-${categorySlugValue}-${subcategorySlug || 'all'}`] },
+		})
+		if (!response.ok) return null
+		const body = await response.json()
+		return body && typeof body === 'object' && Array.isArray(body.data) ? body : null
+	} catch {
+		return null
+	}
+}
+
+export function getPublicProductCount(response: PublicCategoryProductsResponse | null): number {
+	if (!response) return 0
+	const count = response.totalResults == null ? Number.NaN : Number(response.totalResults)
+	return Number.isFinite(count) && count >= 0 ? count : response.data?.length || 0
+}
+
+export function isPublicCategoryIndexable(response: PublicCategoryProductsResponse | null): boolean {
+	return getPublicProductCount(response) >= MINIMUM_INDEXABLE_CATEGORY_PRODUCTS
 }
