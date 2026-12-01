@@ -80,6 +80,7 @@ export default defineConfig({
 				'app/lib/productSeo.ts',
 				'app/robots.ts',
 				'app/sitemap.ts',
+				'app/lib/productStructuredData.ts',
 			],
 			reporter: ['text', 'html', 'json'],
 		},
