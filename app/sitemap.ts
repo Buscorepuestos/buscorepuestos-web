@@ -4,6 +4,7 @@ import { environment } from './environment/environment'
 import { ProductMongoInterface } from './redux/interfaces/product.interface'
 import { categories } from './core/components/filters/categories'
 import { toSlug } from './lib/productSeo'
+import { isProductSeoIndexable } from './lib/productSeoTemplate'
 
 const SITEMAP_PAGE_SIZE = 500
 const MAX_SITEMAP_PAGES = 200
@@ -64,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 				changeFrequency: 'weekly' as const,
 				priority: 0.6,
 			}))),
-			...Array.from(uniqueProducts.values(), product => ({
+			...Array.from(uniqueProducts.values()).filter(isProductSeoIndexable).map(product => ({
 				url: `${environment.base_url}/producto/${encodeURIComponent(product._id)}`,
 				lastModified: product.updatedAt || product.createdAt || new Date(),
 				changeFrequency: 'weekly' as const,
@@ -77,4 +78,4 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	}
 }
 
-export const revalidate = 3600
+export const revalidate = 300
