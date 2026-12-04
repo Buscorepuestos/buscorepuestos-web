@@ -1,11 +1,16 @@
 import Link from 'next/link'
 import type { ProductMongoInterface } from '../../../redux/interfaces/product.interface'
+import { environment } from '../../../environment/environment'
+import Warranties from '../warranties/Warranties'
 import { buildProductFaqs, getProductSeoFacts } from '../../../lib/productSeoTemplate'
 
 export default function ProductSeoDetails({ product }: { product: ProductMongoInterface }) {
 	const facts = getProductSeoFacts(product)
 	const faqs = buildProductFaqs(product)
 	const compatibility = [facts.brand, facts.model, facts.version, facts.year].filter(Boolean).join(' · ')
+	const productUrl = `${environment.base_url}/producto/${encodeURIComponent(product._id)}`
+	const shippingQuestion = `hola cual es el tiempo de envio de esta pieza? ${productUrl}`
+	const shippingWhatsAppUrl = `https://wa.me/34611537631?text=${encodeURIComponent(shippingQuestion)}`
 	const details: Array<[string, string]> = [
 		['Categoría', facts.category],
 		['Pieza', facts.piece],
@@ -60,6 +65,17 @@ export default function ProductSeoDetails({ product }: { product: ProductMongoIn
 					{faqs.map(item => <details key={item.question} className="py-3">
 						<summary className="cursor-pointer font-semibold text-slate-800">{item.question}</summary>
 						<p className="mt-2 leading-relaxed text-slate-700">{item.answer}</p>
+						{item.shippingContact && <p className="mt-2 leading-relaxed text-slate-700">
+							Para consultar el tiempo de envío de esta pieza, <a
+								href={shippingWhatsAppUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="inline font-semibold text-[#128C7E] no-underline transition-colors hover:text-[#0b665f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#128C7E]"
+							>escríbenos por WhatsApp</a>.
+						</p>}
+						{item.warrantyDetails && <div className="mt-2 leading-relaxed text-slate-700">
+							Consulta las condiciones de <Warranties inline buttonLabel="garantía y devolución" />.
+						</div>}
 					</details>)}
 				</div>
 			</section>}
