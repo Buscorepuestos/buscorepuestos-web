@@ -4,9 +4,11 @@ import Button from '../Button'
 
 interface WarrantiesProps {
     compact?: boolean;
+    inline?: boolean;
+    buttonLabel?: string;
 }
 
-const Warranties = ({ compact = false }: WarrantiesProps) => {
+const Warranties = ({ compact = false, inline = false, buttonLabel = 'Ver condiciones de garantía' }: WarrantiesProps) => {
     const [isModalOpen, setIsModalOpen] = useState(false)
 
     const handleOpenModal = () => setIsModalOpen(true)
@@ -17,54 +19,76 @@ const Warranties = ({ compact = false }: WarrantiesProps) => {
 
     const modal = isModalOpen && (
         <div
-            className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-10"
+            className="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4"
             onClick={handleBackdropClick}
         >
-            <div className="bg-white p-6 rounded-lg max-w-[90vw] w-[400px] relative">
-                <button
-                    className="absolute top-4 right-5 text-gray-500 hover:text-gray-800"
-                    onClick={handleCloseModal}
-                >
-                    ✖
-                </button>
-                <h2 className="text-lg font-bold mb-4 text-custom-grey">Garantía y Devoluciones</h2>
-                <div className="text-custom-gray lg:text-[1vw] md:text-[1.5vw] mobile:text-[3.8vw]">
-                    <p>
-                        Durante los primeros 14 días podrás desistir de tu compra por cualquier motivo.
-                        Si la pieza es incorrecta o no funciona, la retiraremos sin costes para ti.
-                        En caso de desistimiento sin causa justificada, deberás gestionar el envío
-                        al centro de origen indicado.
-                    </p>
-                    <br />
-                    <p>
-                        <strong>Importante (Pedidos Internacionales):</strong> Para asegurar la validez
-                        legal de la garantía internacional, el cliente dispone de 14 días naturales para
-                        comprobar el funcionamiento de piezas provenientes de tiendas extranjeras.
-                        Consulta con nuestro equipo las condiciones específicas para estos casos.
-                    </p>
-                    <br />
-                    <p>
-                        Tras este periodo, dispones de 2 años de garantía. Es imprescindible presentar
-                        la factura de montaje de un taller profesional especializado{' '}
-                        <span>👨🏼‍🔧</span>. Al activar la garantía, enviaremos un nuevo artículo o,
-                        en su defecto, el reembolso tras la validación técnica de la tienda de origen.
-                    </p>
-                    <br />
-                    <p>
-                        <span>👉 </span>
-                        <a
-                            href="https://drive.google.com/file/d/1j5i-9hI2HJJyBrpzBDA1BAr0YmImtf7v/view?usp=sharing"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-500 hover:underline"
-                        >
-                            Haz clic aquí para leer la Política de Devoluciones completa en PDF
-                        </a>
-                    </p>
+            <div
+                className="flex min-h-[calc(100dvh-2rem)] items-center justify-center"
+                onClick={handleBackdropClick}
+            >
+                <div role="dialog" aria-modal="true" aria-labelledby="warranty-modal-title" className="relative my-auto max-h-[calc(100dvh-2rem)] w-[400px] max-w-[90vw] overflow-y-auto overscroll-contain rounded-lg bg-white p-6 shadow-2xl sm:p-8">
+                    <button
+                        aria-label="Cerrar condiciones de garantía y devolución"
+                        className="absolute right-4 top-4 text-gray-500 hover:text-gray-800"
+                        onClick={handleCloseModal}
+                    >
+                        ✖
+                    </button>
+                    <h2 id="warranty-modal-title" className="mb-4 pr-8 text-lg font-bold text-custom-grey">Garantía y Devoluciones</h2>
+                    <div className="text-custom-gray lg:text-[1vw] md:text-[1.5vw] mobile:text-[3.8vw]">
+                        <p>
+                            Durante los primeros 14 días podrás desistir de tu compra por cualquier motivo.
+                            Si la pieza es incorrecta o no funciona, la retiraremos sin costes para ti.
+                            En caso de desistimiento sin causa justificada, deberás gestionar el envío
+                            al centro de origen indicado.
+                        </p>
+                        <br />
+                        <p>
+                            <strong>Importante (Pedidos Internacionales):</strong> Para asegurar la validez
+                            legal de la garantía internacional, el cliente dispone de 14 días naturales para
+                            comprobar el funcionamiento de piezas provenientes de tiendas extranjeras.
+                            Consulta con nuestro equipo las condiciones específicas para estos casos.
+                        </p>
+                        <br />
+                        <p>
+                            Tras este periodo, dispones de 2 años de garantía. Es imprescindible presentar
+                            la factura de montaje de un taller profesional especializado{' '}
+                            <span>👨🏼‍🔧</span>. Al activar la garantía, enviaremos un nuevo artículo o,
+                            en su defecto, el reembolso tras la validación técnica de la tienda de origen.
+                        </p>
+                        <br />
+                        <p>
+                            <span>👉 </span>
+                            <a
+                                href="https://drive.google.com/file/d/1j5i-9hI2HJJyBrpzBDA1BAr0YmImtf7v/view?usp=sharing"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-500 hover:underline"
+                            >
+                                Haz clic aquí para leer la Política de Devoluciones completa en PDF
+                            </a>
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
     )
+
+    if (inline) {
+        return (
+            <>
+                <button
+                    type="button"
+                    onClick={handleOpenModal}
+                    style={{ fontFamily: 'inherit', fontSize: 'inherit', lineHeight: 'inherit', color: '#0065ff' }}
+                    className="inline p-0 text-[inherit] leading-[inherit] font-semibold text-[#0065ff] no-underline transition-colors hover:text-[#004fc7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0065ff]"
+                >
+                    {buttonLabel}
+                </button>
+                {modal}
+            </>
+        )
+    }
 
     // ── MODO COMPACTO: fila clickable (para página de producto mobile) ──
     if (compact) {
@@ -95,7 +119,7 @@ const Warranties = ({ compact = false }: WarrantiesProps) => {
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                         </svg>
                         <span className="font-tertiary-font font-semibold text-[15px] mobile:text-[3.5vw] text-secondary-blue">
-                            Ver condiciones de garantía
+                            {buttonLabel}
                         </span>
                     </div>
                     <svg

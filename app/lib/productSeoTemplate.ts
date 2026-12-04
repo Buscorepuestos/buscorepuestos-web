@@ -163,8 +163,15 @@ export function buildProductSeoPresentation(product: ProductMongoInterface, cano
 	}
 }
 
-export function buildProductFaqs(product: ProductMongoInterface) {
-	const entries: Array<{ question: string; answer: string }> = []
+export interface ProductFaq {
+	question: string
+	answer: string
+	shippingContact?: boolean
+	warrantyDetails?: boolean
+}
+
+export function buildProductFaqs(product: ProductMongoInterface): ProductFaq[] {
+	const entries: ProductFaq[] = []
 	const brand = clean(product.brand)
 	const model = clean(product.articleModel)
 	const generation = clean(product.version)
@@ -179,7 +186,12 @@ export function buildProductFaqs(product: ProductMongoInterface) {
 	if (province) entries.push({ question: '¿Dónde está disponible?', answer: `La ubicación registrada para el distribuidor de esta pieza es ${province}${typeof product.stock === 'boolean' ? `. Disponibilidad indicada: ${product.stock ? 'disponible' : 'no disponible'}` : ''}.` })
 	if (identifier.value) entries.push({ question: '¿Qué referencia tiene esta pieza?', answer: `La ficha indica ${identifier.label} ${identifier.value}.` })
 	if (vehicle || condition || province || identifier.value) {
-		entries.push({ question: '¿Cuánto tarda el envío y qué garantía tiene?', answer: 'La ficha indica envío incluido con plazo de 24/72 h y garantía de 2 años. Consulta las condiciones de garantía y devolución antes de finalizar la compra.' })
+		entries.push({
+			question: '¿Cuánto tarda el envío y qué garantía tiene?',
+			answer: 'El tiempo de envío puede variar según el destino y las características de la pieza.',
+			shippingContact: true,
+			warrantyDetails: true,
+		})
 	}
 	return entries
 }
